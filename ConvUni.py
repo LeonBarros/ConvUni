@@ -18,7 +18,7 @@ class ConversorApp:
     def __init__(self, root):
         self.root = root
         self.root.title("ConvUni")
-        self.root.geometry("680x620")
+        self.root.geometry("680x520")  # Ajustado ligeiramente a altura já que removemos elementos
         self.root.resizable(False, False)
 
         self.style = ttk.Style()
@@ -353,42 +353,18 @@ class ConversorApp:
 
         self.var_tipo_download = tk.StringVar(value="video")
 
-        rad_video = ttk.Radiobutton(frame_fmt, text="Vídeo Completo (MP4)", variable=self.var_tipo_download, value="video", command=self.toggle_quality_options)
+        rad_video = ttk.Radiobutton(frame_fmt, text="Vídeo Completo (MP4)", variable=self.var_tipo_download, value="video")
         rad_video.pack(anchor="w", padx=10, pady=2)
 
-        rad_audio = ttk.Radiobutton(frame_fmt, text="Apenas Áudio (Extrair MP3)", variable=self.var_tipo_download, value="audio", command=self.toggle_quality_options)
+        rad_audio = ttk.Radiobutton(frame_fmt, text="Apenas Áudio (Extrair MP3)", variable=self.var_tipo_download, value="audio")
         rad_audio.pack(anchor="w", padx=10, pady=2)
 
-        self.frame_qualidade = ttk.LabelFrame(self.tab_youtube, text=" Qualidade do Vídeo (Apenas para MP4) ", padding=12)
-        self.frame_qualidade.pack(fill="x", padx=15, pady=8)
-
-        self.var_qualidade = tk.StringVar(value="best")
-
-        self.rad_best = ttk.Radiobutton(self.frame_qualidade, text="Melhor Qualidade Disponível (4K / 1080p / 720p)", variable=self.var_qualidade, value="best")
-        self.rad_best.pack(anchor="w", padx=10, pady=2)
-
-        self.rad_720p = ttk.Radiobutton(self.frame_qualidade, text="Qualidade Alta / Padrão (720p)", variable=self.var_qualidade, value="720")
-        self.rad_720p.pack(anchor="w", padx=10, pady=2)
-
-        self.rad_480p = ttk.Radiobutton(self.frame_qualidade, text="Qualidade Média / Econômica (480p)", variable=self.var_qualidade, value="480")
-        self.rad_480p.pack(anchor="w", padx=10, pady=2)
-
         btn_download = ttk.Button(self.tab_youtube, text="BAIXAR", command=self.download_youtube)
-        btn_download.pack(pady=15, ipadx=15, ipady=5)
+        btn_download.pack(pady=25, ipadx=15, ipady=5)
 
     def clear_placeholder(self, event):
         if self.entry_url.get() == "Cole o link aqui...":
             self.entry_url.delete(0, tk.END)
-
-    def toggle_quality_options(self):
-        if self.var_tipo_download.get() == "audio":
-            self.rad_best.config(state="disabled")
-            self.rad_720p.config(state="disabled")
-            self.rad_480p.config(state="disabled")
-        else:
-            self.rad_best.config(state="normal")
-            self.rad_720p.config(state="normal")
-            self.rad_480p.config(state="normal")
 
     def download_youtube(self):
         url = self.entry_url.get().strip()
@@ -401,7 +377,6 @@ class ConversorApp:
             return
 
         tipo_download = self.var_tipo_download.get()
-        qualidade = self.var_qualidade.get()
 
         ydl_opts = {
             'outtmpl': os.path.join(pasta_destino, '%(title)s.%(ext)s'),
@@ -412,12 +387,7 @@ class ConversorApp:
         if tipo_download == "audio":
             ydl_opts.update({'format': 'bestaudio'})
         else:
-            if qualidade == "720":
-                ydl_opts.update({'format': 'best[height<=720][ext=mp4]/best[height<=720]/best'})
-            elif qualidade == "480":
-                ydl_opts.update({'format': 'best[height<=480][ext=mp4]/best[height<=480]/best'})
-            else:
-                ydl_opts.update({'format': 'best[ext=mp4]/best'})
+            ydl_opts.update({'format': 'best[ext=mp4]/best'})
 
         try:
             self.root.config(cursor="watch")
