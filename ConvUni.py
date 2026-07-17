@@ -18,7 +18,7 @@ class ConversorApp:
     def __init__(self, root):
         self.root = root
         self.root.title("ConvUni")
-        self.root.geometry("680x520")  # Ajustado ligeiramente a altura já que removemos elementos
+        self.root.geometry("680x520")
         self.root.resizable(False, False)
 
         self.style = ttk.Style()
@@ -385,7 +385,7 @@ class ConversorApp:
         }
 
         if tipo_download == "audio":
-            ydl_opts.update({'format': 'bestaudio'})
+            ydl_opts.update({'format': 'm4a/bestaudio'})
         else:
             ydl_opts.update({'format': 'best[ext=mp4]/best'})
 
@@ -398,16 +398,10 @@ class ConversorApp:
                 arquivo_baixado = ydl.prepare_filename(info)
 
             if tipo_download == "audio":
-                from moviepy import VideoFileClip
                 nome_base = os.path.splitext(arquivo_baixado)[0]
                 caminho_mp3 = nome_base + ".mp3"
-
-                clip_audio = VideoFileClip(arquivo_baixado)
-                clip_audio.audio.write_audiofile(caminho_mp3, logger=None)
-                clip_audio.close()
-
-                if os.path.exists(arquivo_baixado) and arquivo_baixado != caminho_mp3:
-                    os.remove(arquivo_baixado)
+                if os.path.exists(arquivo_baixado):
+                    os.rename(arquivo_baixado, caminho_mp3)
 
             messagebox.showinfo("Sucesso!", f"Download concluído com sucesso em:\n{pasta_destino}")
             self.entry_url.delete(0, tk.END)
